@@ -1,5 +1,8 @@
 # Change Log
 
+2026-12-17 (parsedmarc upgrade)
+- Update both image builds, the build helper, CI and locked image input to the latest stable PyPI release 11.3.0, retaining all integration extras for Graph support.
+
 2026-12-17 (Exchange Online review)
 - Filed #140 to track the missing Compose build context and incomplete Graph authentication setup that block an IMAP-free deployment from a clean checkout.
 - Replace the missing refresher with native Graph client credentials and a mounted secret. Default to a local build because GHCR returned manifest unknown for 11.0.3. Exclude local configuration and secrets from the build context.

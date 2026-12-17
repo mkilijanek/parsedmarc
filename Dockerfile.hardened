@@ -8,7 +8,7 @@
 # docker-official /usr/local python cannot run there.
 FROM debian:trixie-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f AS builder
 
-ARG PARSEDMARC_VERSION=11.0.3
+ARG PARSEDMARC_VERSION=11.3.0
 ARG VCS_REF=""
 ARG BUILD_DATE=""
 ARG SOURCE_DATE_EPOCH=""
@@ -31,7 +31,7 @@ RUN if [ -z "${SOURCE_DATE_EPOCH}" ]; then unset SOURCE_DATE_EPOCH; fi \
 ############################
 FROM gcr.io/distroless/python3-debian13:nonroot@sha256:83aa8d4f74a4d7f7cf2d472054139bef71a927b76c680c0f2e1021d6b1d6d732
 
-ARG PARSEDMARC_VERSION=11.0.3
+ARG PARSEDMARC_VERSION=11.3.0
 ARG VCS_REF=""
 ARG BUILD_DATE=""
 ARG SOURCE_DATE_EPOCH=""

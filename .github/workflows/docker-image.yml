@@ -35,7 +35,7 @@ jobs:
           load: true
           tags: parsedmarc:local
           build-args: |
-            PARSEDMARC_VERSION=11.0.3
+            PARSEDMARC_VERSION=11.3.0
             VCS_REF=${{ github.sha }}
             BUILD_DATE=${{ steps.repro.outputs.BUILD_DATE }}
             SOURCE_DATE_EPOCH=${{ steps.repro.outputs.SOURCE_DATE_EPOCH }}
@@ -50,7 +50,7 @@ jobs:
           file: Dockerfile.hardened
           push: false
           build-args: |
-            PARSEDMARC_VERSION=11.0.3
+            PARSEDMARC_VERSION=11.3.0
             VCS_REF=${{ github.sha }}
             BUILD_DATE=${{ steps.repro.outputs.BUILD_DATE }}
             SOURCE_DATE_EPOCH=${{ steps.repro.outputs.SOURCE_DATE_EPOCH }}
