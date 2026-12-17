@@ -1,22 +1,28 @@
-# Docker Compose: parsedmarc + msgraph-token-refresh
+# Exchange Online przez Microsoft Graph
 
-## Pliki
-- `docker-compose.yml` - stack z usługami `parsedmarc` i `msgraph-token-refresh`
-- `.env.example` - wymagane zmienne środowiskowe dla odświeżania tokenu
-- `ini/parsedmarc.ini.example` - przykładowy plik konfiguracyjny parsedmarc
+parsedmarc pobiera i odnawia tokeny aplikacji Entra ID. IMAP może pozostać wyłączony.
 
-## Jak uruchomić
-1. Skopiuj `.env.example` do `.env` i uzupełnij `TENANT_ID` oraz `CLIENT_ID`.
-   Opcjonalnie ustaw `PARSEDMARC_IMAGE` na konkretny tag/digest obrazu.
-2. Utwórz plik `secrets/msgraph_client_secret.txt` z tajnym kluczem aplikacji Entra ID.
-3. Skopiuj `ini/parsedmarc.ini.example` do `ini/parsedmarc.ini` i uzupełnij konfigurację parsedmarc.
-4. Jeśli Twoja konfiguracja parsedmarc korzysta z pliku tokenu, ustaw ścieżkę na `/tokens/.token.json`.
-5. Uruchom: `docker compose up -d --build`.
-6. Sprawdź kondycję usług: `docker compose ps` oraz `docker compose logs -f parsedmarc msgraph-token-refresh`.
+## Przygotowanie
 
-## Uwagi
-- Token jest odświeżany przez `msgraph-token-refresh` i zapisywany w współdzielonym wolumenie `msgraph_tokens`.
-- Serwis `parsedmarc` montuje ten wolumen w trybie tylko do odczytu.
-- `parsedmarc` startuje dopiero po utworzeniu pierwszego pliku tokenu (`healthcheck` na `msgraph-token-refresh`).
-- Obie usługi mają `restart: unless-stopped` (łagodzenie problemów przejściowych MS Graph).
-- Dla dużych skrzynek stosuj wzorzec backfill + steady-state opisany w `OPERATIONS.md`.
+1. Zarejestruj aplikację w Entra ID. Do odczytu i przenoszenia raportów przydziel rolę `Application Mail.ReadWrite` ograniczoną do skrzynki raportowej przez [Exchange Online Application RBAC](https://learn.microsoft.com/en-us/exchange/permissions-exo/application-rbac). Uprawnienia się sumują. Sprawdź, czy aplikacja nie ma też dostępu do wszystkich skrzynek przez Entra ID.
+2. Skopiuj `.env.example` do `.env`. Ustaw `TENANT_ID`, `CLIENT_ID` i `MAILBOX` (UPN lub identyfikator obiektu skrzynki).
+3. Utwórz katalog `secrets` i zapisz **wartość** sekretu aplikacji w `secrets/msgraph_client_secret.txt`. Ogranicz dostęp do pliku, zapewniając odczyt użytkownikowi kontenera (UID 1000 w standardowym obrazie). Compose montuje plik pod `/run/secrets/msgraph_client_secret`.
+4. Skopiuj `ini/parsedmarc.ini.example` do `ini/parsedmarc.ini`. Skonfiguruj miejsce zapisu wyników. Domyślne `test = true` pozostawia wiadomości w skrzynce, więc raporty mogą zostać przetworzone ponownie.
+
+## Uruchomienie i weryfikacja
+
+```sh
+docker compose config -q
+docker compose up -d --build
+docker compose logs -f parsedmarc
+```
+
+Domyślnie Compose buduje lokalny obraz z `Dockerfile`. Aby użyć gotowego obrazu, ustaw `PARSEDMARC_IMAGE` na dostępny tag lub digest z obsługą Graph i zmiennych `_FILE`, a następnie wykonaj `docker compose pull parsedmarc` i `docker compose up -d --no-build`.
+
+Sprawdź, czy raport testowy z folderu Inbox trafił do miejsca zapisu. Sama inicjalizacja klienta Graph nie potwierdza dostępu do skrzynki. Ustaw `test = false`, wykonaj `docker compose restart parsedmarc` i sprawdź przeniesienie wiadomości do archiwum. Przy dużej skrzynce zobacz [OPERATIONS.md](OPERATIONS.md).
+
+Po lokalnym zbudowaniu obrazu uruchom `sh scripts/test-graph-compose.sh`. Test używa fikcyjnego sekretu i sprawdza konfigurację bez połączenia z Microsoft Graph.
+
+## Migracja
+
+Usuń `REFRESH_SECONDS` z `.env` oraz stare wpisy `token_file` i `client_secret` z sekcji `[msgraph]`. Zachowaj własne ustawienia wyjść i folderów. Po zmianie zatrzymaj i usuń poprzedni kontener `msgraph-token-refresh`, jeśli nadal działa. Współdzielony wolumen tokenów nie jest już używany.

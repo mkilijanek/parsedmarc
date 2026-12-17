@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 - Root Docker assets: `Dockerfile`, `Dockerfile.hardened`, and locked variants (`Dockerfile-*.locked`) define image flavors.
-- Runtime orchestration: `docker-compose.yml` wires `parsedmarc` with `msgraph-token-refresh`.
+- Runtime orchestration: `docker-compose.yml` uses native Microsoft Graph client credentials.
 - Configuration examples live in `.env.example` and `ini/parsedmarc.ini.example`.
 - Every repository operation (release bumps, environment changes, security fixes, etc.) must be logged in `change.log` with a justification so the file becomes the single source of operational context.
 - CI/security automation is in `.github/workflows/` (build checks, release publish, Trivy, Snyk).
@@ -14,11 +14,11 @@ Build local standard image.
 - `docker build -f Dockerfile.hardened -t parsedmarc:dev-distroless .`
 Build hardened/distroless image.
 - `docker compose up -d --build`
-Start local stack (token refresher + parsedmarc).
+Build and start parsedmarc.
 - `./build.sh`
 Build release-style image using `PARSEDMARC_VERSION` and OCI metadata.
-- `docker compose logs -f parsedmarc msgraph-token-refresh`
-Follow startup and token-generation logs.
+- `docker compose logs -f parsedmarc`
+Follow startup and mailbox polling logs.
 
 ## Coding Style & Naming Conventions
 - Use 2-space indentation in YAML (`docker-compose.yml`, workflow files).
@@ -29,7 +29,7 @@ Follow startup and token-generation logs.
 ## Testing Guidelines
 - There is no Python unit-test suite in this repository; validation is container-centric.
 - Required pre-merge checks: Docker build workflow succeeds for both `Dockerfile` and `Dockerfile.hardened`.
-- Run a local smoke test before PRs: bring up compose stack and confirm `/tokens/.token.json` is created and `parsedmarc` starts.
+- Run a local smoke test before PRs: run `sh scripts/test-graph-compose.sh` and verify mailbox access with a test tenant when available.
 - Security quality gates are CI-based: Trivy + Snyk workflows on PR/push.
 
 ## Commit & Pull Request Guidelines
@@ -40,7 +40,7 @@ Follow startup and token-generation logs.
 
 ## Security & Configuration Tips
 - Never commit real secrets. Use `.env` (from `.env.example`) and `secrets/msgraph_client_secret.txt` locally.
-- Keep `ini/parsedmarc.ini` in sync with token path `/tokens/.token.json` when using Graph auth.
+- Mount the Graph client secret via Docker secrets and keep it out of the INI file.
 
 ## Local Environment Notes
 - Prefer a local Python `venv` for Python-based tooling and validation commands.

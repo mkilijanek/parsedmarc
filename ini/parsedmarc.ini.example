@@ -1,18 +1,11 @@
-# Przykładowy plik. Uzupełnij pełną konfigurację parsedmarc zgodnie z własnym środowiskiem.
-# Uwaga: ten repo dodaje jedynie integrację docker-compose z msgraph-token-refresh.
-# Parametry sekcji [msgraph] zależą od używanej wersji/implementacji parsedmarc.
-
 [mailbox]
-# host = outlook.office365.com
-# port = 993
-# ssl = true
-# auth_method = oauth2
-# username = alerts@example.com
+reports_folder = Inbox
+archive_folder = Archive
+watch = true
+delete = false
+# Po sprawdzeniu odbioru raportów ustaw false, aby włączyć archiwizację.
+test = true
 
 [msgraph]
-# auth_method = ClientSecret
-# tenant_id = <TENANT_ID>
-# client_id = <CLIENT_ID>
-# client_secret = <CLIENT_SECRET>
-# mailbox = alerts@example.com
-# token_file = /tokens/.token.json
+# Docker Compose przekazuje ustawienia aplikacji i skrzynki przez PARSEDMARC_MSGRAPH_*.
+auth_method = ClientSecret
