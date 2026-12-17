@@ -1,47 +1,26 @@
 services:
-  msgraph-token-refresh:
-    build:
-      context: ./msgraph-token-refresh
-    container_name: msgraph-token-refresh
-    restart: unless-stopped
-    environment:
-      TENANT_ID: ${TENANT_ID}
-      CLIENT_ID: ${CLIENT_ID}
-      GRAPH_URL: ${GRAPH_URL:-https://graph.microsoft.com}
-      MAILBOX: ${MAILBOX}
-      TOKEN_PATH: /tokens/.token.json
-      REFRESH_SECONDS: ${REFRESH_SECONDS:-3300}
-    volumes:
-      - msgraph_tokens:/tokens
-    secrets:
-      - msgraph_client_secret
-    healthcheck:
-      test: ["CMD-SHELL", "test -s /tokens/.token.json"]
-      interval: 30s
-      timeout: 5s
-      retries: 5
-      start_period: 20s
-
   parsedmarc:
-    image: ${PARSEDMARC_IMAGE:-ghcr.io/mkilijanek/parsedmarc:11.0.3}
-    container_name: parsedmarc
+    image: ${PARSEDMARC_IMAGE:-parsedmarc:local}
+    build: .
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
-    depends_on:
-      msgraph-token-refresh:
-        condition: service_healthy
     command: ["-c", "/home/parsedmarc/ini/parsedmarc.ini"]
+    environment:
+      PARSEDMARC_MSGRAPH_AUTH_METHOD: ClientSecret
+      PARSEDMARC_MSGRAPH_TENANT_ID: ${TENANT_ID:?Set TENANT_ID in .env}
+      PARSEDMARC_MSGRAPH_CLIENT_ID: ${CLIENT_ID:?Set CLIENT_ID in .env}
+      PARSEDMARC_MSGRAPH_MAILBOX: ${MAILBOX:?Set MAILBOX in .env}
+      PARSEDMARC_MSGRAPH_GRAPH_URL: ${GRAPH_URL:-https://graph.microsoft.com}
+      PARSEDMARC_MSGRAPH_CLIENT_SECRET_FILE: /run/secrets/msgraph_client_secret
+    secrets:
+      - msgraph_client_secret
     read_only: true
     tmpfs:
       - /tmp
     volumes:
       - ./ini:/home/parsedmarc/ini:ro
-      - msgraph_tokens:/tokens:ro
 
 secrets:
   msgraph_client_secret:
     file: ./secrets/msgraph_client_secret.txt
-
-volumes:
-  msgraph_tokens:

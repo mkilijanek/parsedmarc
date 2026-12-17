@@ -32,11 +32,16 @@ jobs:
           context: .
           file: Dockerfile
           push: false
+          load: true
+          tags: parsedmarc:local
           build-args: |
             PARSEDMARC_VERSION=11.0.3
             VCS_REF=${{ github.sha }}
             BUILD_DATE=${{ steps.repro.outputs.BUILD_DATE }}
             SOURCE_DATE_EPOCH=${{ steps.repro.outputs.SOURCE_DATE_EPOCH }}
+
+      - name: Check native Graph configuration offline
+        run: sh scripts/test-graph-compose.sh
 
       - name: Build hardened image (no push)
         uses: docker/build-push-action@f9f3042f7e2789586610d6e8b85c8f03e5195baf
